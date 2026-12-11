@@ -2,7 +2,7 @@
 
 A texture that draws an icon from a Theme resource.
 
-<img src="./examples/icon_texture/screenshot.png" alt="Example" width="100%">
+<img src="./examples/icon_texture/screenshot.svg" alt="Example" width="100%">
 
 ---
 
