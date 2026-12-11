@@ -15,4 +15,6 @@ dest_files=["res://.godot/imported/convex_polygon_shape_3d.svg-59de6437a7c3b0860
 base_scale=4.0
 saturation=1.0
 color_map={}
+fix_alpha_border=false
+premult_alpha=false
 compress=true

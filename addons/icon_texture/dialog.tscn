@@ -112,9 +112,9 @@ min_value = 16.0
 max_value = 128.0
 value = 32.0
 alignment = 1
+custom_arrow_step = 8.0
 prefix = "32 x"
 suffix = "px"
-custom_arrow_step = 8.0
 
 [node name="TextureFilter" type="Button" parent="Box/Tools" unique_id=905068264]
 unique_name_in_owner = true
@@ -141,8 +141,8 @@ oversampling_override = 1.0
 [connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]
 [connection signal="item_selected" from="Box/Filter/TypeList" to="." method="update_icon_list" unbinds=1]
 [connection signal="text_changed" from="Box/Filter/Search" to="." method="update_icon_list" unbinds=1]
-[connection signal="item_activated" from="Box/IconList" to="." method="confirm_selection" unbinds=1]
 [connection signal="item_activated" from="Box/IconList" to="." method="hide" unbinds=1]
+[connection signal="item_activated" from="Box/IconList" to="." method="confirm_selection" unbinds=1]
 [connection signal="item_clicked" from="Box/IconList" to="." method="_on_icon_list_item_clicked"]
 [connection signal="item_selected" from="Box/IconList" to="." method="update_ok_button" unbinds=1]
 [connection signal="value_changed" from="Box/Tools/SizeBox" to="." method="update_icon_list" unbinds=1]

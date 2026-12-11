@@ -15,4 +15,6 @@ dest_files=["res://.godot/imported/sprite_2d.svg-84ca4de16c981964375517d6f285c75
 base_scale=4.0
 saturation=1.0
 color_map={}
+fix_alpha_border=false
+premult_alpha=false
 compress=true
