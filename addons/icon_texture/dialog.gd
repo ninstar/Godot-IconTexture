@@ -9,15 +9,16 @@ signal layout_save_requested(new_layout: Dictionary)
 const CODE_SNIPPET = "set_icon(&\"%s\", &\"%s\")"
 
 
-@onready var theme_filters: MenuButton = %ThemeFilters
 @onready var search: LineEdit = %Search
 @onready var type_list: OptionButton = %TypeList
 @onready var icon_list: ItemList = %IconList
 @onready var view_mode: Button = %ViewMode
 @onready var count_label: Label = %Count
-@onready var texture_filter: Button = %TextureFilter
 @onready var size_box: SpinBox = %SizeBox
+@onready var view: MenuButton = %View
 @onready var context_menu: PopupMenu = $ContextMenu
+@onready var sources_submenu: PopupMenu = $SourcesSubmenu
+@onready var filters_submenu: PopupMenu = $FiltersSubmenu
 @onready var no_results: Label = %NoResults
 
 var layout: Dictionary = {}
@@ -26,12 +27,15 @@ var theme_type: StringName = &""
 var icon_theme_resource: Theme = null
 
 var active: bool = false
-var linear_filter: bool = false
+var icon_texture_filter: int = 0
+var auto_resample_icons: bool = true
 var grid_view: bool = true
 var include_icon_theme: bool = true
 var include_project_theme: bool = true
 var include_default_theme: bool = false
 var context_menu_icon_index: int = 0
+
+var view_supermenu: PopupMenu
 
 var _is_ready: bool = false
 
@@ -44,30 +48,42 @@ func _ready() -> void:
 	#get_ok_button().hide()
 	
 	# Set window icons
-	theme_filters.icon = get_theme_icon(&"ThemeDock", &"EditorIcons")
 	search.right_icon = get_theme_icon(&"Search", &"EditorIcons")
 	
 	# Load dialog layout
 	search.text = layout.get(&"search_text", search.text)
-	linear_filter = layout.get(&"linear_filter", linear_filter)
+	icon_texture_filter = layout.get(&"icon_texture_filter", icon_texture_filter)
+	auto_resample_icons = layout.get(&"auto_resample_icons", auto_resample_icons)
 	size_box.set_value_no_signal(layout.get(&"icon_size", size_box.value))
-	size_box.prefix = "%d ×" % size_box.value
+	size_box.format = "%d×%%s" % size_box.value
 	grid_view = layout.get(&"grid_view", grid_view)
 	include_icon_theme = layout.get(&"include_icon_theme", include_icon_theme)
 	include_project_theme = layout.get(&"include_project_theme", include_project_theme)
 	include_default_theme = layout.get(&"include_default_theme", include_default_theme)
 	
-	# Theme filters
-	var popup: PopupMenu = theme_filters.get_popup()
+	# Add options to "View" menu
+	view_supermenu = view.get_popup()
 	if icon_theme_resource != null:
-		popup.set_item_text(0, icon_theme_resource.resource_path.get_file())
-	popup.set_item_checked(0, include_icon_theme)
-	popup.set_item_checked(1, include_project_theme)
-	popup.set_item_checked(2, include_default_theme)
-	popup.index_pressed.connect(_on_theme_filters_index_pressed)
+		sources_submenu.set_item_text(0, icon_theme_resource.resource_path.get_file())
+	sources_submenu.set_item_checked(0, include_icon_theme)
+	sources_submenu.set_item_checked(1, include_project_theme)
+	sources_submenu.set_item_checked(2, include_default_theme)
+	remove_child(sources_submenu)
+	view_supermenu.add_submenu_node_item("Source Icons From...", sources_submenu)
+	view_supermenu.add_separator()
+	filters_submenu.set_item_checked(icon_texture_filter, true)
+	remove_child(filters_submenu)
+	view_supermenu.add_submenu_node_item("Texture Filter", filters_submenu)
+	view_supermenu.add_check_item("Auto Resample CanvasItems")
+	view_supermenu.set_item_checked(view_supermenu.item_count-1, auto_resample_icons)
 	
-	# Do not hide popup when toggling themes
-	popup.hide_on_checkable_item_selection = false
+	# Do not hide menu when toggling options
+	view_supermenu.hide_on_checkable_item_selection = false
+	
+	# Connect menus
+	view_supermenu.index_pressed.connect(_on_view_supermenu_index_pressed)
+	sources_submenu.index_pressed.connect(_on_sources_submenu_index_pressed)
+	filters_submenu.index_pressed.connect(_on_filters_submenu_index_pressed)
 	
 	# Ready
 	_is_ready = true
@@ -140,7 +156,6 @@ func update_type_list() -> void:
 			type_list.select(type_list.item_count-1)
 
 
-
 func update_icon_list() -> void:
 	if not active or not _is_ready:
 		return
@@ -160,7 +175,6 @@ func update_icon_list() -> void:
 		var selected_type: StringName = type_list.get_selected_metadata()
 	
 		# Add icons as options
-		var popup: PopupMenu = theme_filters.get_popup()
 		for type: String in themes[i].get_icon_type_list() if selected_type.is_empty() else PackedStringArray([selected_type]):
 			for icon: String in themes[i].get_icon_list(type):
 				if(
@@ -178,7 +192,7 @@ func update_icon_list() -> void:
 					
 					icon_list.add_item(icon_name, themes[i].get_icon(icon, type))
 					icon_list.set_item_tooltip(icon_list.item_count-1, 
-							tr("Theme:") + (" %s\n" % tr(popup.get_item_text(i))) +
+							tr("Theme:") + (" %s\n" % tr(sources_submenu.get_item_text(i))) +
 							tr("Type:") + (" %s\n" % type) +
 							tr("Name:") + (" %s" % icon)
 						)
@@ -210,12 +224,9 @@ func update_icon_list() -> void:
 
 	# Set view mode
 	icon_list.fixed_icon_size = Vector2.ONE * size_box.value
-	icon_list.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if linear_filter else CanvasItem.TEXTURE_FILTER_NEAREST
-	
+
 	# Update buttons
-	size_box.prefix = "%d ×" % size_box.value
-	texture_filter.icon = get_theme_icon(&"Line" if linear_filter else &"InterpRaw", &"EditorIcons")
-	texture_filter.tooltip_text = "Linear" if linear_filter else "Nearest"
+	size_box.format = "%d×%%s" % size_box.value
 	view_mode.icon = get_theme_icon(&"FileThumbnail" if not grid_view else &"FileList", &"EditorIcons")
 	view_mode.tooltip_text = "Grid view" if not grid_view else "List view"
 	
@@ -223,8 +234,27 @@ func update_icon_list() -> void:
 	var icon_count: int = icon_list.item_count
 	count_label.text = tr_n("1 icon", "{num} icons", icon_count).format({"num": str(icon_count)}) if icon_count > 0 else ""
 	no_results.visible = icon_count <= 0
-
+	
+	update_icon_sampling()
 	update_ok_button()
+
+
+func update_icon_sampling() -> void:
+	oversampling_override = (size_box.value / 16.0) if auto_resample_icons else 1.0
+	
+	var default_filter: Viewport.DefaultCanvasItemTextureFilter = ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter", 0)
+	if icon_texture_filter > 0:
+		icon_list.texture_filter = icon_texture_filter
+	else:
+		match default_filter:
+			Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST:
+				icon_list.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR:
+				icon_list.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS:
+				icon_list.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST_WITH_MIPMAPS:
+				icon_list.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 
 
 func update_ok_button() -> void:
@@ -251,7 +281,8 @@ func _on_visibility_changed() -> void:
 			&"window_rect": Rect2i(position, size),
 			&"search_text": search.text,
 			&"type_filter": type_list.get_item_text(type_list.selected),
-			&"linear_filter": linear_filter,
+			&"icon_texture_filter": icon_texture_filter,
+			&"auto_resample_icons": auto_resample_icons,
 			&"icon_size": size_box.value,
 			&"grid_view": grid_view,
 			&"include_icon_theme": include_icon_theme,
@@ -260,14 +291,6 @@ func _on_visibility_changed() -> void:
 		}
 		layout_save_requested.emit(layout)
 		queue_free()
-
-
-func _on_texture_filter_pressed() -> void:
-	if not active:
-		return
-	
-	linear_filter = not linear_filter
-	update_icon_list()
 
 
 func _on_view_mode_pressed() -> void:
@@ -286,21 +309,34 @@ func _on_type_list_about_to_popup() -> void:
 	type_list.get_popup().max_size.y = 384
 
 
-func _on_theme_filters_index_pressed(index: int) -> void:
-	var popup: PopupMenu = theme_filters.get_popup()
+func _on_view_supermenu_index_pressed(index: int) -> void:
+	if view_supermenu.is_item_checkable(index):
+		view_supermenu.set_item_checked(index, not view_supermenu.is_item_checked(index))
+		auto_resample_icons = view_supermenu.is_item_checked(index)
+
+	update_icon_sampling()
+
+
+func _on_sources_submenu_index_pressed(index: int) -> void:
+	sources_submenu.set_item_checked(index, not sources_submenu.is_item_checked(index))
 	match index:
 		0:
-			popup.set_item_checked(0, not popup.is_item_checked(0))
-			include_icon_theme = popup.is_item_checked(0)
+			include_icon_theme = sources_submenu.is_item_checked(index)
 		1:
-			popup.set_item_checked(1, not popup.is_item_checked(1))
-			include_project_theme = popup.is_item_checked(1)
+			include_project_theme = sources_submenu.is_item_checked(index)
 		2:
-			popup.set_item_checked(2, not popup.is_item_checked(2))
-			include_default_theme = popup.is_item_checked(2)
+			include_default_theme = sources_submenu.is_item_checked(index)
 	
 	update_type_list()
 	update_icon_list()
+
+
+func _on_filters_submenu_index_pressed(index: int) -> void:
+	for i: int in filters_submenu.item_count:
+		filters_submenu.set_item_checked(i, i == index)
+	icon_texture_filter = index
+	
+	update_icon_sampling()
 
 
 func _on_icon_list_item_clicked(index: int, at_position: Vector2, mouse_button_index: int) -> void:

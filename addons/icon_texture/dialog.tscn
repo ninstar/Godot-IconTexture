@@ -22,45 +22,42 @@ offset_bottom = -49.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Filter" type="HBoxContainer" parent="Box" unique_id=1270644985]
+[node name="Tools1" type="HBoxContainer" parent="Box" unique_id=1064301051]
 layout_mode = 2
 
-[node name="ThemeFilters" type="MenuButton" parent="Box/Filter" unique_id=1123235293]
+[node name="ViewMode" type="Button" parent="Box/Tools1" unique_id=219873615]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"FlatButton"
+icon_alignment = 1
+
+[node name="Separator" type="VSeparator" parent="Box/Tools1" unique_id=2049634846]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="View" type="MenuButton" parent="Box/Tools1" unique_id=1123235293]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Theme"
-item_count = 3
-popup/item_0/text = "Theme Resource"
-popup/item_0/checkable = 1
-popup/item_0/checked = true
-popup/item_0/id = 0
-popup/item_1/text = "Project theme"
-popup/item_1/checkable = 1
-popup/item_1/checked = true
-popup/item_1/id = 1
-popup/item_2/text = "Default theme"
-popup/item_2/checkable = 1
-popup/item_2/id = 2
+size_flags_horizontal = 0
+theme_type_variation = &"FlatMenuButton"
+text = "View"
+flat = false
 
-[node name="Separator" type="VSeparator" parent="Box/Filter" unique_id=2049634846]
-layout_mode = 2
-
-[node name="Type" type="Label" parent="Box/Filter" unique_id=310888395]
-visible = false
-layout_mode = 2
-text = "Type:"
-
-[node name="TypeList" type="OptionButton" parent="Box/Filter" unique_id=549484257]
+[node name="TypeList" type="OptionButton" parent="Box/Tools1" unique_id=1965030195]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
+text_overrun_behavior = 5
 selected = 0
+fit_to_longest_item = false
 item_count = 1
 popup/item_0/text = "All"
 popup/item_0/id = 0
 
-[node name="Search" type="LineEdit" parent="Box/Filter" unique_id=367201472]
+[node name="Search" type="LineEdit" parent="Box/Tools1" unique_id=367201472]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -78,74 +75,91 @@ fixed_icon_size = Vector2i(24, 24)
 
 [node name="NoResults" type="Label" parent="Box/IconList" unique_id=649560274]
 unique_name_in_owner = true
+texture_filter = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"HeaderMedium"
-text = "No icons found."
+text = "¯\\_(ツ)_/¯
+No icons found."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Tools" type="HBoxContainer" parent="Box" unique_id=1633880421]
+[node name="Tools2" type="HBoxContainer" parent="Box" unique_id=1270644985]
 layout_mode = 2
 
-[node name="Count" type="Label" parent="Box/Tools" unique_id=1953341196]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"HeaderMedium"
-text = "--- Icon(s)"
-text_overrun_behavior = 3
-
-[node name="SizeBox" type="SpinBox" parent="Box/Tools" unique_id=1328143812]
+[node name="SizeBox" type="SpinBox" parent="Box/Tools2" unique_id=1328143812]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(128, 0)
 layout_mode = 2
-size_flags_horizontal = 8
+size_flags_horizontal = 0
 tooltip_text = "Size"
 min_value = 16.0
 max_value = 128.0
 value = 32.0
 alignment = 1
 custom_arrow_step = 8.0
-prefix = "32 x"
-suffix = "px"
+format = "×%s"
 
-[node name="TextureFilter" type="Button" parent="Box/Tools" unique_id=905068264]
+[node name="Count" type="Label" parent="Box/Tools2" unique_id=1953341196]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(32, 0)
+custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
-theme_type_variation = &"FlatButton"
-icon_alignment = 1
-
-[node name="VSeparator" type="VSeparator" parent="Box/Tools" unique_id=565924395]
-layout_mode = 2
-
-[node name="ViewMode" type="Button" parent="Box/Tools" unique_id=219873615]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(32, 0)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_type_variation = &"FlatButton"
-icon_alignment = 1
+size_flags_horizontal = 3
+text = "--- Icon(s)"
+horizontal_alignment = 2
+text_overrun_behavior = 3
 
 [node name="ContextMenu" type="PopupMenu" parent="." unique_id=1886824212]
 oversampling_override = 1.0
 
+[node name="SourcesSubmenu" type="PopupMenu" parent="." unique_id=561632262]
+oversampling_override = 1.0
+size = Vector2i(169, 100)
+hide_on_checkable_item_selection = false
+item_count = 3
+item_0/text = "Theme resource"
+item_0/checkable = 1
+item_0/id = 0
+item_1/text = "Project theme"
+item_1/checkable = 1
+item_1/id = 1
+item_2/text = "Default theme"
+item_2/checkable = 1
+item_2/id = 2
+
+[node name="FiltersSubmenu" type="PopupMenu" parent="." unique_id=1654173134]
+oversampling_override = 1.0
+size = Vector2i(170, 143)
+hide_on_checkable_item_selection = false
+item_count = 5
+item_0/text = "Project default"
+item_0/checkable = 2
+item_0/id = 0
+item_1/text = "Nearest"
+item_1/checkable = 2
+item_1/id = 1
+item_2/text = "Linear"
+item_2/checkable = 2
+item_2/id = 2
+item_3/text = "Nearest Mipmap"
+item_3/checkable = 2
+item_3/id = 4
+item_4/text = "Linear Mipmap"
+item_4/checkable = 2
+item_4/id = 5
+
 [connection signal="confirmed" from="." to="." method="confirm_selection"]
 [connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]
-[connection signal="item_selected" from="Box/Filter/TypeList" to="." method="update_icon_list" unbinds=1]
-[connection signal="text_changed" from="Box/Filter/Search" to="." method="update_icon_list" unbinds=1]
+[connection signal="pressed" from="Box/Tools1/ViewMode" to="." method="_on_view_mode_pressed"]
+[connection signal="item_selected" from="Box/Tools1/TypeList" to="." method="update_icon_list" unbinds=1]
+[connection signal="text_changed" from="Box/Tools1/Search" to="." method="update_icon_list" unbinds=1]
 [connection signal="item_activated" from="Box/IconList" to="." method="hide" unbinds=1]
 [connection signal="item_activated" from="Box/IconList" to="." method="confirm_selection" unbinds=1]
 [connection signal="item_clicked" from="Box/IconList" to="." method="_on_icon_list_item_clicked"]
 [connection signal="item_selected" from="Box/IconList" to="." method="update_ok_button" unbinds=1]
-[connection signal="value_changed" from="Box/Tools/SizeBox" to="." method="update_icon_list" unbinds=1]
-[connection signal="pressed" from="Box/Tools/TextureFilter" to="." method="_on_texture_filter_pressed"]
-[connection signal="pressed" from="Box/Tools/ViewMode" to="." method="_on_view_mode_pressed"]
+[connection signal="value_changed" from="Box/Tools2/SizeBox" to="." method="update_icon_list" unbinds=1]
 [connection signal="index_pressed" from="ContextMenu" to="." method="_on_context_menu_index_pressed"]
