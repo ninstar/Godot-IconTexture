@@ -86,7 +86,6 @@ text = "¯\\_(ツ)_/¯
 No icons found."
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 3
 
 [node name="Tools2" type="HBoxContainer" parent="Box" unique_id=1270644985]
 layout_mode = 2
@@ -109,7 +108,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "--- Icon(s)"
+text = "--- Icons"
 horizontal_alignment = 2
 text_overrun_behavior = 3
 
