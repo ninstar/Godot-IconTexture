@@ -6,8 +6,8 @@ A texture that draws an icon from a Theme resource.
 
 ---
 
-This add-on allows you to easily use icons from any **Theme** resource by type and name.
-- [x] Updates the texture automatically whenever there's a change to the selected theme, making it ideal for UI-heavy projects.
+This add-on allows you to easily use icons from any **Theme** resource, by specifying their ``type`` and ``name``.
+- [x] Automatically updates the texture whenever a change occurs in the selected theme, making it ideal for projects that make extensive use of UI components.
 - [x] Includes an icon selector with filtering options for the Godot editor:
 
 <p align="center"><img src="./examples/icon_texture/screenshot_2.svg" alt="Icon Selector" width="100%"></p>
