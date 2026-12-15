@@ -16,7 +16,7 @@ A texture that draws an icon from a Theme resource.
 
 <p align="center"><img src="./examples/icon_texture/screenshot_2.svg" alt="Icon Selector" width="100%"></p>
 
-# Documentation
+## Documentation
 
 Once the add-on is enabled in your project, all relevant information on how to use it can be accessed via <img src="https://github.com/godotengine/godot/raw/master/editor/icons/HelpSearch.svg" width="16px"> **Search Help**.
 
