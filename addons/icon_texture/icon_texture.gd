@@ -6,10 +6,12 @@ class_name IconTexture extends AtlasTexture
 
 ## A texture that draws an icon from a Theme resource.
 ##
-## [Texture2D] resource that dynamically draws an icon property of a [Theme] resource
-## by [member icon_name] and [member theme_type].[br][br]
-## [b]Note:[/b] [b]IconTexture[/b] shares the same properties and limitations
-## as [AtlasTexture].
+## [IconTexture] draws an icon from a [Theme] resource in the form of an
+## [AtlasTexture], based on [member icon_name] and [member theme_type].
+## The icon to be drawn can be fetch from an individual theme,
+## the project's default theme, or the editor's theme.
+## It automatically redraws the texture whenever the icon property
+## within its assigned theme is changed.
 
 
 ## [Theme] object to use. If [code]null[/code], the property will fallback
