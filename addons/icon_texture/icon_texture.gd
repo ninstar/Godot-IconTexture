@@ -36,10 +36,16 @@ func set_icon(new_theme_type: StringName, new_icon_name: StringName) -> void:
 ## [b]Note:[/b] This method is is called automatically whenever [member theme], [member theme_type]
 ## or [member icon_name] are changed.
 func update_texture() -> void:
-	for current_theme: Theme in [theme, ThemeDB.get_project_theme(), ThemeDB.get_default_theme()]:
-		if current_theme != null and current_theme.has_icon(icon_name, theme_type):
-			atlas = current_theme.get_icon(icon_name, theme_type)
-			return
+	for _theme: Theme in [theme, ThemeDB.get_project_theme(), ThemeDB.get_default_theme()]:
+		if _theme == null:
+			continue
+		
+		var _type: StringName = theme_type
+		while not _type.is_empty():
+			if _theme.has_icon(icon_name, _type):
+				atlas = _theme.get_icon(icon_name, _type)
+				return
+			_type = _theme.get_type_variation_base(_type)
 	
 	atlas = ThemeDB.fallback_icon
 
